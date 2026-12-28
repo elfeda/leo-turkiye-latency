@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite the article."
+title: "Coverage and end-to-end latency of Starlink and OneWeb over Türkiye"
+authors:
+  - family-names: Takgil
+    given-names: Elif Eda
+    affiliation: Düzce University
+    orcid: "https://orcid.org/0000-0003-2102-8398"
+  - family-names: Çalhan
+    given-names: Ali
+    affiliation: Düzce University
+    orcid: "https://orcid.org/0000-0002-5798-3103"
+license: MIT
