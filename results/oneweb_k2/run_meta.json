@@ -1,0 +1,76 @@
+{
+  "constellation": "oneweb",
+  "source": "data/oneweb_20261129T1639Z.tle",
+  "n_satellites": 648,
+  "start_utc": "2026-11-28T20:00:00+00:00",
+  "hours": 24.0,
+  "step_s": 30.0,
+  "isl_every": 2,
+  "emin_deg": [
+    25.0,
+    35.0,
+    40.0
+  ],
+  "kappa": 2.0,
+  "jitter_interval_s": 60.0,
+  "min_avail_pct": 10.0,
+  "gw_min_elev_deg": 25.0,
+  "isl_max_range_km": 5000.0,
+  "gateways": {
+    "Ankara_Golbasi_TR": [
+      39.79,
+      32.81
+    ],
+    "Erzurum_TR": [
+      39.9,
+      41.27
+    ],
+    "Frankfurt_DE": [
+      50.11,
+      8.68
+    ],
+    "Gebze_TR": [
+      40.8,
+      29.43
+    ],
+    "StaraZagora_BG": [
+      42.43,
+      25.63
+    ]
+  },
+  "bentpipe_scenarios": {
+    "S1_domestic_gw": [
+      "Gebze_TR",
+      "Ankara_Golbasi_TR",
+      "Erzurum_TR"
+    ],
+    "S2_foreign_gw": [
+      "StaraZagora_BG"
+    ],
+    "G_Gebze_TR": [
+      "Gebze_TR"
+    ],
+    "G_Ankara_Golbasi_TR": [
+      "Ankara_Golbasi_TR"
+    ],
+    "G_Erzurum_TR": [
+      "Erzurum_TR"
+    ],
+    "G_StaraZagora_BG": [
+      "StaraZagora_BG"
+    ]
+  },
+  "fiber_backhaul": "gateway -> target, kappa x great circle",
+  "domestic_hub": null,
+  "fiber_rtt_ms": {
+    "Ankara_Golbasi_TR": 44.10789865439251,
+    "Erzurum_TR": 55.51801440797002,
+    "Frankfurt_DE": 0.0,
+    "Gebze_TR": 38.25206916266623,
+    "StaraZagora_BG": 31.06568994664195
+  },
+  "target": [
+    50.11,
+    8.68
+  ]
+}
