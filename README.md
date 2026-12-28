@@ -80,6 +80,14 @@ python run_study.py --constellation starlink --tle-file data/starlink_20261129T1
 python run_study.py --constellation starlink --tle-file data/starlink_20261129T1639Z.tle --via-istanbul --out results/starlink_viaist
 # (same for OneWeb)
 
+# sensitivity: three further 24 h windows from the same element sets
+python run_study.py --constellation starlink --tle-file data/starlink_20261129T1639Z.tle --start 2026-11-29T22:00:00 --out results/sl_day_2026-11-29
+python run_study.py --constellation oneweb   --tle-file data/oneweb_20261129T1639Z.tle   --start 2026-11-29T20:00:00 --out results/ow_day_2026-11-29
+# (same for 2026-11-30 and 2026-12-01)
+
+# sensitivity: ISL shells keyed by mean TLE elements instead of the instantaneous state
+python run_study.py --constellation starlink --tle-file data/starlink_20261129T1639Z.tle --shell-key mean --out results/starlink_shellmean
+
 # coverage at 1 s resolution
 python coverage_1s.py starlink results/cov1s/starlink.json
 python coverage_1s.py oneweb   results/cov1s/oneweb.json

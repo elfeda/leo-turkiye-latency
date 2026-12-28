@@ -42,6 +42,8 @@ def parse_args():
     p.add_argument("--hours", type=float, default=24.0)
     p.add_argument("--step", type=float, default=30.0, help="time step [s]")
     p.add_argument("--isl-every", type=int, default=2, help="evaluate ISL every N steps")
+    p.add_argument("--shell-key", choices=["inst", "mean"], default="inst",
+                   help="group ISL shells by instantaneous state (default) or by mean TLE elements")
     p.add_argument("--emin", type=float, nargs="+", default=[25.0, 35.0, 40.0])
     p.add_argument("--kappa", type=float, default=C.KAPPA_DEFAULT)
     p.add_argument("--via-istanbul", action="store_true",
@@ -90,6 +92,10 @@ def main():
     print(f"{len(sats)} satellites from {source}; start {start:%Y-%m-%d %H:%M} UTC")
 
     sat_array = SatrecArray([s for _, s in sats])
+    shell_keys = None
+    if args.shell_key == "mean":
+        shell_keys = A.shell_keys_from_elements([np.degrees(s.inclo) for _, s in sats],
+                                                [O.mean_altitude_km(s) for _, s in sats])
     jd, fr, times = O.time_grid(start.replace(tzinfo=None), args.hours, args.step)
     city_names = list(C.CITIES)
     cities = [(O.geodetic_to_ecef(*C.CITIES[c]), O.up_vector(*C.CITIES[c])) for c in city_names]
@@ -131,7 +137,7 @@ def main():
             for k in range(0, len(tt)):
                 if (c0 + k) % args.isl_every:
                     continue
-                edges, lengths = A.plus_grid_edges(r[:, k], v[:, k])
+                edges, lengths = A.plus_grid_edges(r[:, k], v[:, k], shell_key_static=shell_keys)
                 for emin in args.emin:
                     path = A.isl_space_km(edges, lengths, ecef[:, k], cities, (ge, gu),
                                           emin, C.GW_MIN_ELEV_DEG)
@@ -150,7 +156,7 @@ def main():
     (args.out / "run_meta.json").write_text(json.dumps({
         "constellation": args.constellation, "source": source, "n_satellites": len(sats),
         "start_utc": start.isoformat(), "hours": args.hours, "step_s": args.step,
-        "isl_every": args.isl_every, "emin_deg": args.emin, "kappa": args.kappa,
+        "isl_every": args.isl_every, "shell_key": args.shell_key, "emin_deg": args.emin, "kappa": args.kappa,
         "jitter_interval_s": args.step * args.isl_every, "min_avail_pct": args.min_avail,
         "gw_min_elev_deg": C.GW_MIN_ELEV_DEG, "isl_max_range_km": C.ISL_MAX_RANGE_KM, "isl_min_grazing_km": C.ISL_MIN_GRAZING_KM,
         "gateways": {g: C.GATEWAYS[g] for g in used}, "bentpipe_scenarios": bentpipe,

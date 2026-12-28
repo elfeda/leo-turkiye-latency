@@ -97,7 +97,7 @@ def _split_planes(raan_sorted_deg, gap_deg):
 
 
 def plus_grid_edges(r_teme, v_teme, max_range_km=ISL_MAX_RANGE_KM,
-                    min_grazing_km=ISL_MIN_GRAZING_KM):
+                    min_grazing_km=ISL_MIN_GRAZING_KM, shell_key_static=None):
     """+Grid ISL topology rebuilt from the instantaneous orbital state.
 
     Satellites are grouped into shells (inclination/altitude bins) and planes
@@ -105,13 +105,19 @@ def plus_grid_edges(r_teme, v_teme, max_range_km=ISL_MAX_RANGE_KM,
     the satellite with the closest argument of latitude in each adjacent plane.
     Links longer than max_range_km, or whose line of sight passes below
     min_grazing_km above the Earth's surface, are dropped.
+    shell_key_static: optional per-satellite shell keys (e.g. from mean TLE
+    elements, see shell_keys_from_elements); by default shells are keyed by the
+    instantaneous inclination and orbital radius.
     Returns unique undirected edges (i, j, length_km) over valid satellites.
     """
     valid = np.flatnonzero(~np.isnan(r_teme).any(axis=1))
     r, v = r_teme[valid], v_teme[valid]
     inc, raan, u, rn = _orbital_elements(r, v)
-    shell_key = (np.round(np.degrees(inc) / SHELL_INC_BIN_DEG).astype(int) * 100000
-                 + np.round((rn - RE_KM) / SHELL_ALT_BIN_KM).astype(int))
+    if shell_key_static is None:
+        shell_key = (np.round(np.degrees(inc) / SHELL_INC_BIN_DEG).astype(int) * 100000
+                     + np.round((rn - RE_KM) / SHELL_ALT_BIN_KM).astype(int))
+    else:
+        shell_key = np.asarray(shell_key_static)[valid]
     pairs = []
     for key in np.unique(shell_key):
         members = np.flatnonzero(shell_key == key)
@@ -183,3 +189,10 @@ def isl_space_km(edges, lengths, sat_ecef_t, cities, gw, emin_u, emin_g, return_
             node = pred[node]
         paths.append(sats)
     return out, paths
+
+
+def shell_keys_from_elements(inc_deg, mean_alt_km):
+    """Static shell keys from mean (TLE) inclination and mean altitude, used for the
+    shell-keying sensitivity check (run_study.py --shell-key mean)."""
+    return (np.round(np.asarray(inc_deg) / SHELL_INC_BIN_DEG).astype(int) * 100000
+            + np.round(np.asarray(mean_alt_km) / SHELL_ALT_BIN_KM).astype(int))
